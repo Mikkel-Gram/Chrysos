@@ -12,10 +12,6 @@
 
 @if (Program is null)
 {
-    <div class="empty">
-        <p>No session is running.</p>
-        <button class="btn-primary" @onclick="@(() => Nav.NavigateTo("generate"))">Generate a session</button>
-    </div>
 }
 else if (Finished)
 {
@@ -61,7 +57,7 @@ else if (Finished)
 
     <div class="row" style="gap:.6rem">
         <button class="grow" @onclick="Restart">↻ Repeat</button>
-        <button class="btn-primary grow" @onclick="@(() => Nav.NavigateTo(""))">Done</button>
+        <button class="btn-primary grow" @onclick="@(() => Nav.NavigateTo("", replace: true))">Done</button>
     </div>
 }
 else
@@ -287,6 +283,8 @@ else
 
         if (Program is null)
         {
+            // Reached by going back/forward to a session that already ended: drop the entry.
+            Nav.NavigateTo("", replace: true);
             return;
         }
 
