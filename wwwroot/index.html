@@ -34,6 +34,15 @@
         <a href="." class="reload">Reload</a>
         <span class="dismiss">🗙</span>
     </div>
+    <script>
+        // Generate (the root) is always the bottom of the back stack, so backing out of the
+        // app passes through it last, even when the app was opened on a deeper URL.
+        if (history.length === 1 && location.href !== document.baseURI) {
+            const target = location.href;
+            history.replaceState(null, '', document.baseURI);
+            history.pushState(null, '', target);
+        }
+    </script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
     <script src="js/pwa-update.js"></script>
 </body>

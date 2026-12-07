@@ -11,7 +11,7 @@
 <h1>Generate a session</h1>
 
 <div class="card">
-    <DurationDial Value="Options.TotalMinutes" ValueChanged="SetMinutes" Min="MinMinutes" Max="MaxMinutes" />
+    <DurationDial Value="Options.TotalMinutes" ValueChanged="SetMinutes" Min="MinMinutes" Max="MaxMinutes" Step="MinuteStep" LargeStep="15" />
     <p class="muted small center">10–90 minutes</p>
 
     <div class="field">
@@ -161,6 +161,7 @@
 @code {
     private const int MinMinutes = 10;
     private const int MaxMinutes = 90;
+    private const int MinuteStep = 5;
 
     private GeneratorOptions Options = new();
     private List<Equipment> GenerationEquipment = new();
@@ -180,7 +181,7 @@
         await Library.EnsureLoadedAsync();
         await Draft.EnsureLoadedAsync();
         Options = Draft.Options?.Clone() ?? new GeneratorOptions { Difficulty = Settings.Settings.Difficulty };
-        Options.TotalMinutes = Math.Clamp(Options.TotalMinutes, MinMinutes, MaxMinutes);
+        SetMinutes(Options.TotalMinutes);
         GenerationEquipment = Options.EffectiveEquipment(Settings.Settings);
         SyncEquipmentOverrideFromSelection();
     }
@@ -195,7 +196,8 @@
 
     private void SetMinutes(int minutes)
     {
-        Options.TotalMinutes = Math.Clamp(minutes, MinMinutes, MaxMinutes);
+        var stepped = (int)Math.Round(minutes / (double)MinuteStep) * MinuteStep;
+        Options.TotalMinutes = Math.Clamp(stepped, MinMinutes, MaxMinutes);
     }
 
     private void SetMix(ExerciseCategory category, object? value)
